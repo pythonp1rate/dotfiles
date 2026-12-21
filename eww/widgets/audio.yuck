@@ -69,7 +69,7 @@
           :icon {audio-route-open == st.index ? "pan-up-symbolic" : "pan-down-symbolic"})))
     (box :class "audio-app-slider" :orientation "horizontal" :space-evenly false :spacing 10
       (scale :class "audio-scale small" :hexpand true :min 0 :max 101
-        :value {st.volume} :onchange "pactl set-sink-input-volume ${st.index} {}%")
+        :value {st.volume} :onchange "~/.config/eww/scripts/audio.sh set-stream-volume ${st.index} '${st.name}' {}")
       (label :class "audio-slider-pct" :text "${st.volume}%"))
     (revealer :reveal {audio-route-open == st.index} :transition "slidedown" :duration "150ms"
       (box :class "audio-route-list" :orientation "vertical" :space-evenly false
