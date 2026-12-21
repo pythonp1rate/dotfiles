@@ -21,7 +21,7 @@
     "custom/wifi",
     "pulseaudio",
     "tray",
-    "battery",
+    "custom/battery",
     "custom/control-center"
   ],
 
@@ -70,10 +70,26 @@
     "tooltip": false
   },
 
+  // Bell: dot = unread, crossed out = Do Not Disturb.
+  // Left-click opens the list, right-click toggles Do Not Disturb.
   "custom/control-center": {
-    "format": "\uF0F3",
-    "tooltip": "Notifications",
-    "on-click": "eww close control-center 2>/dev/null; swaync-client -t"
+    "exec": "swaync-client -swb",
+    "return-type": "json",
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫",
+      "none": "󰂚",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󱅫",
+      "inhibited-none": "󰂚",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "tooltip": false,
+    "escape": true,
+    "on-click": "eww close audio-panel 2>/dev/null; swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw"
   },
 
   "custom/colorpicker": {
@@ -127,18 +143,16 @@
   },
 
   // ===========================
-  // Battery: icon only in bar; click opens wlogout (tooltip shows % on hover)
+  // Battery: level icon; click shows the plug (on AC) or the percentage (on battery)
   // ===========================
-  "battery": {
-    "interval": 30,
-    "states": { "good": 95, "warning": 30, "critical": 20 },
-    "format": "{icon}",
-    "format-charging": "󰂄",
-    "format-plugged": "󰂄",
-    "format-alt": "{time} {icon}",
-    "format-icons": ["󰁻","󰁼","󰁾","󰂀","󰂂","󰁹"],
-    "on-click": "wlogout",
-    "tooltip-format": "{capacity}% ({timeTo})"
+  "custom/battery": {
+    "exec": "~/.config/waybar/scripts/battery.sh",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9,
+    "on-click": "~/.config/waybar/scripts/battery.sh toggle"
+  },
+    "tooltip-format": "{capacity}% · {timeTo}"
   },
 
   // ===========================

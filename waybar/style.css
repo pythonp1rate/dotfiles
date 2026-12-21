@@ -1,38 +1,36 @@
-/* === Fixed Elifouts Waybar theme (no Pywal required) === */
+/* === Liquid glass bar: neutral frosted pills, blur comes from Hyprland === */
 
-/* Define color variables manually */
-@define-color background #1e1e2e;
-@define-color foreground #cdd6f4;
-@define-color color7 #cdd6f4;
-@define-color color9 #89b4fa;
+@define-color background rgba(255, 255, 255, 0.10);
+@define-color foreground rgba(255, 255, 255, 0.92);
+@define-color color7 rgba(255, 255, 255, 0.92);
+@define-color color9 #ffffff;
 
 * {
-    font-size: 16px;
-    font-family: "JetBrainsMono Nerd Font";
+    font-size: 15px;
+    font-family: "Noto Sans", "JetBrainsMono Nerd Font";
 }
 
 window#waybar {
     all: unset;
 }
 
-/* === Layout containers === */
+/* === Glass pills === */
 .modules-left,
 .modules-center,
 .modules-right {
-    padding: 4px 8px;
-    margin: 5px 4px 3px 4px;
+    padding: 4px 10px;
+    margin: 6px 4px 2px 4px;
     border-radius: 10px;
-    background: alpha(@background, .6);
-    box-shadow: 0px 0px 2px rgba(0, 0, 0, .6);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-/* Left bar: size to content, prevent clipping of last icon (colorpicker) */
 .modules-left {
     margin-left: 10px;
-    padding-right: 12px;
+    padding-right: 14px;
 }
 
-/* === Center / Right tweaks === */
 .modules-center {
     margin-left: 0;
     margin-right: 0;
@@ -41,12 +39,14 @@ window#waybar {
 .modules-right {
     margin-left: 0;
     margin-right: 10px;
-    padding: 6px 16px;
+    padding: 4px 12px;
 }
 
 /* === Tooltip === */
 tooltip {
-    background: @background;
+    background: rgba(40, 40, 44, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
     color: @color7;
 }
 
@@ -56,7 +56,7 @@ tooltip {
 #custom-arch:hover,
 #custom-wifi:hover,
 #pulseaudio:hover,
-#battery:hover,
+#custom-battery:hover,
 #cpu:hover,
 #memory:hover,
 #temperature:hover,
@@ -65,6 +65,8 @@ tooltip {
 #custom-control-center:hover {
     transition: all .15s ease;
     color: @color9;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
 }
 
 /* === Arch logo (far left, Nerd Font icon) === */
@@ -97,8 +99,8 @@ tooltip {
 #tray {
     padding: 0 5px;
     margin: 0 3px;
-    border-radius: 8px;
-    background: alpha(@background, .6);
+    border-radius: 999px;
+    background: transparent;
     color: @color7;
 }
 
@@ -108,8 +110,8 @@ tooltip {
 }
 
 #tray menu {
-    background: @background;
-    border-radius: 6px;
+    background: rgba(40, 40, 44, 0.92);
+    border-radius: 12px;
     padding: 4px;
 }
 
@@ -188,22 +190,22 @@ tooltip {
 }
 
 /* === Battery === */
-#battery {
+#custom-battery {
     padding: 0 10px;
     color: @color7;
     transition: all .15s ease;
 }
 
-#battery.charging {
-    color: #26A65B;
+#custom-battery.charging {
+    color: #30d158;
 }
 
-#battery.warning:not(.charging) {
-    color: #ffbe61;
+#custom-battery.warning:not(.charging) {
+    color: #ffd60a;
 }
 
-#battery.critical:not(.charging) {
-    color: #f53c3c;
+#custom-battery.critical:not(.charging) {
+    color: #ff453a;
     animation-name: blink;
     animation-duration: 0.5s;
     animation-timing-function: linear;
@@ -217,3 +219,9 @@ tooltip {
     to { opacity: 0.3; }
 }
 
+
+/* === Workspaces: original look (icon font, default buttons) === */
+#workspaces,
+#workspaces button {
+    font-family: "JetBrainsMono Nerd Font";
+}

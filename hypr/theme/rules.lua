@@ -216,3 +216,14 @@ hl.window_rule({
     opacity   = "0.38 override",
     immediate = true,
 })
+
+-- ========================
+-- Liquid glass: blur behind the top bar and its popups
+-- ========================
+-- ignore_alpha skips fully transparent parts (gaps around the pills).
+hl.layer_rule({
+    name         = "glass-topbar",
+    match        = { namespace = "^(waybar|wifi-manager|eww-audio|swaync-control-center|swaync-notification-window)$" },
+    blur         = true,
+    ignore_alpha = 0.01,
+})

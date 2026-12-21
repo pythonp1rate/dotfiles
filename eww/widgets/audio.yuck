@@ -1,27 +1,17 @@
-;; ── State ─────────────────────────────────────────────────────────────────
-(defvar audio-view "master")
+;; ── Sound panel ────────────────────────────────────────────────────────────
+;; One page, styled after the wifi-manager panel: header with a sound switch,
+;; volume + mic sliders, then Output / Input / Apps lists.
 
-;; ── Polls ──────────────────────────────────────────────────────────────────
-(defpoll master-volume
-  :interval "1s"
-  "~/.config/eww/scripts/audio.sh volume")
+;; Pushed by pactl events, so nothing polls while idle.
+(deflisten audio
+  :initial '{"volume":0,"muted":false,"sink_label":"","mic_volume":0,"mic_muted":false,"sinks":[],"sources":[],"streams":[]}'
+  "~/.config/eww/scripts/audio-state.py")
 
-(defpoll master-muted
-  :interval "1s"
-  "~/.config/eww/scripts/audio.sh muted")
+;; Index of the app whose output picker is open (-1 = none).
+(defvar audio-route-open -1)
 
-(defpoll audio-streams
-  :interval "2s"
-  :initial "[]"
-  "~/.config/eww/scripts/audio.sh streams")
-
-(defpoll audio-sinks
-  :interval "3s"
-  :initial "[]"
-  "~/.config/eww/scripts/audio.sh sinks")
-
-;; ── Window ─────────────────────────────────────────────────────────────────
 (defwindow audio-panel
+  :namespace "eww-audio"
   :monitor 0
   :stacking "overlay"
   :wm-ignore false
@@ -30,130 +20,118 @@
   :geometry (geometry :anchor "top right" :x "40px" :y "3px")
   (audio-panel-widget))
 
-;; ── Stream row (apps view) ──────────────────────────────────────────────────
-(defwidget audio-stream-row [stream]
-  (box
-    :class "audio-stream-row"
-    :orientation "vertical"
-    :space-evenly false
-    :spacing 5
+;; ── Pieces ─────────────────────────────────────────────────────────────────
+(defwidget audio-section-label [text]
+  (label :class "audio-section-label" :halign "start" :text text))
 
-    (box
-      :orientation "horizontal"
-      :spacing 8
-      :hexpand true
+(defwidget audio-device-row [dev icon cmd]
+  (button
+    :class {dev.default ? "audio-row connected" : "audio-row"}
+    :onclick cmd
+    (box :orientation "horizontal" :space-evenly false :spacing 12
+      (image :class "audio-row-icon" :icon icon :icon-size "small-toolbar")
+      (box :orientation "vertical" :space-evenly false :hexpand true :valign "center"
+        (label :class "audio-row-name" :halign "start" :limit-width 26 :text {dev.label})
+        (label :class "audio-row-sub" :halign "start" :limit-width 30
+          :text {dev.default ? "Active · ${dev.sub}" : dev.sub}))
+      (image :class "audio-row-check" :visible {dev.default}
+        :icon "emblem-ok-symbolic" :icon-size "menu"))))
 
-      (label
-        :class "audio-stream-icon"
-        :text {stream.icon})
+(defwidget audio-slider [icon value cmd mutecmd muted]
+  (box :class "audio-slider-row" :orientation "horizontal" :space-evenly false :spacing 10
+    (button :class {muted ? "audio-slider-btn muted" : "audio-slider-btn"} :onclick mutecmd
+      (image :icon icon :icon-size "small-toolbar"))
+    (scale :class "audio-scale" :hexpand true :min 0 :max 101
+      :value value :onchange cmd)
+    (label :class "audio-slider-pct" :text "${value}%")))
 
-      (label
-        :class "audio-stream-name"
-        :hexpand true
-        :halign "start"
-        :truncate true
-        :text {stream.name})
-
-      (button
-        :class "audio-stream-sink-btn"
-        :onclick "~/.config/eww/scripts/audio.sh cycle-sink ${stream.index} &"
-        (label :text {stream.sink})))
-
-    (scale
-      :class "audio-stream-slider"
-      :orientation "horizontal"
-      :hexpand true
-      :min 0
-      :max 100
-      :value {stream.volume}
-      :onchange "pactl set-sink-input-volume ${stream.index} {}%")))
-
-;; ── Main panel widget ───────────────────────────────────────────────────────
-(defwidget audio-panel-widget []
-  (box
-    :class "audio-panel"
-    :orientation "vertical"
-    :space-evenly false
-    :spacing 14
-
-    ;; Header: Apps | Mute | Settings
-    (box
-      :class "audio-header"
-      :orientation "horizontal"
-      :halign "center"
-      :hexpand true
-      :spacing 8
-
-      (button
-        :class {audio-view == "apps" ? "audio-icon-btn active" : "audio-icon-btn"}
-        :onclick "~/.config/eww/scripts/audio.sh toggle-view apps &"
-        (label :class "audio-icon-label" :text ""))
-
-      (button
-        :class {master-muted == "true" ? "audio-icon-btn muted" : "audio-icon-btn"}
-        :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle &"
-        (label :class "audio-icon-label" :text ""))
-
-      (button
-        :class {audio-view == "settings" ? "audio-icon-btn active" : "audio-icon-btn"}
-        :onclick "~/.config/eww/scripts/audio.sh toggle-view settings &"
-        (label :class "audio-icon-label" :text "")))
-
-    ;; Master volume slider (always visible)
-    (box
-      :class "audio-master-row"
-      :orientation "horizontal"
-      :spacing 4
-      :hexpand true
-
-      (label
-        :class "audio-vol-icon"
-        :text {master-muted == "true" ? "󰖁"
-               : master-volume < 30 ? "󰕿"
-               : master-volume < 70 ? "󰖀" : "󰕾"})
-
-      (scale
-        :class "audio-master-slider"
-        :orientation "horizontal"
-        :hexpand true
-        :min 0
-        :max 100
-        :value {master-volume}
-        :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
-
-      (label
-        :class "audio-vol-pct"
-        :text "${master-volume}%"))
-
-    ;; Apps view
-    (revealer
-      :reveal {audio-view == "apps"}
-      :transition "slidedown"
-      :duration "150ms"
-      (box
-        :class "audio-section"
-        :orientation "vertical"
-        :space-evenly false
-        :spacing 8
-        (for stream in audio-streams
-          (audio-stream-row :stream stream))))
-
-    ;; Settings view
-    (revealer
-      :reveal {audio-view == "settings"}
-      :transition "slidedown"
-      :duration "150ms"
-      (box
-        :class "audio-section"
-        :orientation "vertical"
-        :space-evenly false
-        :spacing 4
-        (for sink in audio-sinks
+(defwidget audio-stream-row [st]
+  (box :class "audio-app" :orientation "vertical" :space-evenly false :spacing 2
+    (button :class "audio-row app"
+      :onclick "eww update audio-route-open=${audio-route-open == st.index ? -1 : st.index}"
+      (box :orientation "horizontal" :space-evenly false :spacing 12
+        (image :class "audio-app-icon" :icon {st.icon} :icon-size "large-toolbar")
+        (box :orientation "vertical" :space-evenly false :hexpand true :valign "center"
+          (label :class "audio-row-name" :halign "start" :limit-width 22 :text {st.name})
+          (label :class "audio-row-sub" :halign "start" :limit-width 30 :text "→ ${st.sink_label}"))
+        (image :class "audio-row-chevron" :icon-size "menu"
+          :icon {audio-route-open == st.index ? "pan-up-symbolic" : "pan-down-symbolic"})))
+    (box :class "audio-app-slider" :orientation "horizontal" :space-evenly false :spacing 10
+      (scale :class "audio-scale small" :hexpand true :min 0 :max 101
+        :value {st.volume} :onchange "pactl set-sink-input-volume ${st.index} {}%")
+      (label :class "audio-slider-pct" :text "${st.volume}%"))
+    (revealer :reveal {audio-route-open == st.index} :transition "slidedown" :duration "150ms"
+      (box :class "audio-route-list" :orientation "vertical" :space-evenly false
+        (for dev in {audio.sinks}
           (button
-            :class {sink.is_default ? "audio-sink-row default" : "audio-sink-row"}
-            :onclick "pactl set-default-sink '${sink.name}' && pactl list sink-inputs short | awk '{print $1}' | xargs -I{} pactl move-sink-input {} '${sink.name}' &"
-            (label
-              :class "audio-sink-label"
-              :halign "start"
-              :hexpand true
-              :text {sink.description})))))))
+            :class {dev.name == st.sink ? "audio-route connected" : "audio-route"}
+            :onclick "pactl move-sink-input ${st.index} '${dev.name}'; eww update audio-route-open=-1"
+            (box :orientation "horizontal" :space-evenly false :spacing 10
+              (image :class "audio-row-icon" :icon {dev.icon} :icon-size "menu")
+              (label :class "audio-route-name" :halign "start" :hexpand true
+                :limit-width 28 :text {dev.label})
+              (image :class "audio-row-check" :visible {dev.name == st.sink}
+                :icon "emblem-ok-symbolic" :icon-size "menu"))))))))
+
+;; ── Panel ──────────────────────────────────────────────────────────────────
+(defwidget audio-panel-widget []
+  (box :class "audio-panel" :orientation "vertical" :space-evenly false
+
+    ;; Header: switch · title/status · settings
+    (box :class "audio-header" :orientation "horizontal" :space-evenly false :spacing 14
+      (button :class {audio.muted ? "audio-switch" : "audio-switch on"} :valign "center"
+        :tooltip "Mute / unmute"
+        :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+        (box :class "audio-switch-track" :hexpand true
+          (box :class "audio-switch-knob" :hexpand true
+            :halign {audio.muted ? "start" : "end"})))
+      (box :orientation "vertical" :space-evenly false :hexpand true :valign "center"
+        (label :class "audio-title" :halign "start" :text "Sound")
+        (label :class "audio-status" :halign "start" :limit-width 28
+          :text {audio.muted ? "Muted" : audio.sink_label}))
+      (button :class "audio-round-btn" :valign "center" :tooltip "Advanced settings"
+        :onclick "eww close audio-panel; pavucontrol &"
+        (image :icon "preferences-system-symbolic" :icon-size "small-toolbar")))
+
+    (box :class "audio-separator")
+
+    ;; Sliders
+    (box :class "audio-sliders" :orientation "vertical" :space-evenly false :spacing 4
+      (audio-slider
+        :icon {audio.muted ? "audio-volume-muted-symbolic"
+               : audio.volume < 34 ? "audio-volume-low-symbolic"
+               : audio.volume < 67 ? "audio-volume-medium-symbolic"
+               : "audio-volume-high-symbolic"}
+        :value {audio.volume}
+        :muted {audio.muted}
+        :cmd "pactl set-sink-volume @DEFAULT_SINK@ {}%"
+        :mutecmd "pactl set-sink-mute @DEFAULT_SINK@ toggle")
+      (audio-slider
+        :icon {audio.mic_muted ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic"}
+        :value {audio.mic_volume}
+        :muted {audio.mic_muted}
+        :cmd "pactl set-source-volume @DEFAULT_SOURCE@ {}%"
+        :mutecmd "pactl set-source-mute @DEFAULT_SOURCE@ toggle"))
+
+    (box :class "audio-separator")
+
+    ;; Lists (each `for` gets its own box, or eww renders it after all siblings)
+    (box :class "audio-lists" :orientation "vertical" :space-evenly false
+      (audio-section-label :text "OUTPUT")
+      (box :orientation "vertical" :space-evenly false
+        (for dev in {audio.sinks}
+          (audio-device-row :dev dev :icon {dev.icon}
+            :cmd "~/.config/eww/scripts/audio.sh set-sink '${dev.name}'")))
+
+      (audio-section-label :text "INPUT")
+      (box :orientation "vertical" :space-evenly false
+        (for dev in {audio.sources}
+          (audio-device-row :dev dev :icon "audio-input-microphone-symbolic"
+            :cmd "pactl set-default-source '${dev.name}'")))
+
+      (audio-section-label :text "APPS")
+      (label :class "audio-empty" :visible {arraylength(audio.streams) == 0}
+        :text "Nothing is playing")
+      (box :orientation "vertical" :space-evenly false
+        (for st in {audio.streams}
+          (audio-stream-row :st st))))))

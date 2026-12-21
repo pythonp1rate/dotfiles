@@ -1,7 +1,15 @@
+/* Liquid glass, matching the bar, sound and notification panels.
+   Overrides wifi-manager's built-in theme. */
+
+* {
+  font-family: "Noto Sans", "JetBrainsMono Nerd Font";
+}
+
 .wifi-panel {
-  background: rgba(50, 52, 70, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   border-radius: 14px;
-  border: none;
 }
 
 .tab-bar {
@@ -10,20 +18,71 @@
   box-shadow: none;
 }
 
+.tab-button:checked,
+.subtab-button:checked {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+switch:checked {
+  background: #0a84ff;
+}
+
 .network-row,
-.device-row {
+.device-row,
+.vpn-row {
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
 .network-row:hover,
-.device-row:hover {
-  background: rgba(180, 190, 254, 0.06);
+.device-row:hover,
+.vpn-row:hover {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .network-row.connected,
-.device-row.connected {
-  background: rgba(166, 227, 161, 0.06);
+.device-row.connected,
+.vpn-row.connected {
+  background: rgba(255, 255, 255, 0.14);
   border: none;
+}
+
+.saved-icon,
+.device-row.connected .device-icon {
+  color: #0a84ff;
+}
+
+.signal-strong { color: #30d158; }
+.signal-good   { color: #ffd60a; }
+.signal-fair   { color: #ff9f0a; }
+.signal-weak   { color: #ff9f0a; }
+
+.connect-button {
+  background: #0a84ff;
+  border-radius: 999px;
+}
+
+.password-entry:focus {
+  border-color: #0a84ff;
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.3);
+}
+
+scale trough {
+  min-height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+scale highlight {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+}
+scale slider {
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }

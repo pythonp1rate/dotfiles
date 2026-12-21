@@ -27,6 +27,9 @@ hl.bind(mainMod .. " + CTRL + E",    hl.dsp.exec_cmd(rofi_scripts .. "/emoji/emo
 hl.bind(mainMod .. " + P",           hl.dsp.exec_cmd("rofi-rbw --action=copy --clear-after 10"))
 hl.bind(mainMod .. " + SHIFT + W",   hl.dsp.exec_cmd(rofi_scripts .. "/wallpaper/wallpaper"))
 hl.bind("ALT + ESCAPE",              hl.dsp.exec_cmd(rofi_scripts .. "/powermenu/powermenu"))
+-- Esc closes the eww sound panel if it's open; non_consuming so apps still get Esc
+hl.bind("ESCAPE", hl.dsp.exec_cmd("eww active-windows | grep -q '^audio-panel' && eww close audio-panel"),
+    { non_consuming = true })
 hl.bind("code:148",                  hl.dsp.exec_cmd(apps.launcher))
 
 -- ========================
