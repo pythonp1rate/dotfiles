@@ -39,6 +39,11 @@ end
 hl.bind("switch:on:Lid Switch",  laptop_off, { locked = true })
 hl.bind("switch:off:Lid Switch", laptop_on,  { locked = true })
 
+-- Config reloads re-run machine.monitors, which turns the laptop screen back
+-- on; turn it off again if the lid is shut. (At first start the monitor list
+-- is still empty, so this does nothing and the start hook below handles it.)
+if lid_closed() then laptop_off() end
+
 -- Booting or logging in with the lid already shut sends no switch event.
 hl.on("hyprland.start", function()
     if lid_closed() then laptop_off() end

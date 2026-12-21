@@ -7,6 +7,11 @@
   :initial '{"volume":0,"muted":false,"sink_label":"","mic_volume":0,"mic_muted":false,"sinks":[],"sources":[],"streams":[]}'
   "~/.config/eww/scripts/audio-state.py")
 
+;; Spotify Connect devices from Spotify's Web API (polls only while Spotify runs).
+(deflisten spotify-connect
+  :initial '{"enabled":false,"devices":[],"active":""}'
+  "~/.config/eww/scripts/spotify-connect.py listen")
+
 ;; Index of the app whose output picker is open (-1 = none).
 (defvar audio-route-open -1)
 
@@ -46,6 +51,27 @@
     (box :class "audio-app-slider" :orientation "horizontal" :space-evenly false :spacing 10
       (scale :class "audio-scale small" :hexpand true :min 0 :max 151
         :value {dev.volume} :onchange "pactl set-sink-volume '${dev.name}' {}%")
+      (label :class "audio-slider-pct" :text "${dev.volume}%"))))
+
+;; A Spotify Connect device: click to move playback there.
+(defwidget spotify-connect-row [dev]
+  (box :class "audio-app" :orientation "vertical" :space-evenly false :spacing 2
+    (button
+      :class {dev.active ? "audio-row connected" : "audio-row"}
+      :onclick "~/.config/eww/scripts/spotify-connect.py transfer '${dev.id}' &"
+      (box :orientation "horizontal" :space-evenly false :spacing 12
+        (image :class "audio-row-icon" :icon {dev.icon} :icon-size "small-toolbar")
+        (box :orientation "vertical" :space-evenly false :hexpand true :valign "center"
+          (label :class "audio-row-name" :halign "start" :limit-width 26 :text {dev.name})
+          (label :class "audio-row-sub" :halign "start" :limit-width 30
+            :text {dev.active ? "Playing · ${dev.sub}" : dev.sub}))
+        (image :class "audio-row-check" :visible {dev.active}
+          :icon "emblem-ok-symbolic" :icon-size "menu")))
+    (box :class "audio-app-slider" :orientation "horizontal" :space-evenly false :spacing 10
+      :visible {dev.active && dev.has_volume}
+      (scale :class "audio-scale small" :hexpand true :min 0 :max 101
+        :value {dev.volume}
+        :onchange "~/.config/eww/scripts/spotify-connect.py volume '${dev.id}' {}")
       (label :class "audio-slider-pct" :text "${dev.volume}%"))))
 
 (defwidget audio-slider [icon value cmd mutecmd muted]
@@ -132,6 +158,13 @@
       (box :orientation "vertical" :space-evenly false
         (for dev in {audio.sinks}
           (audio-sink-row :dev dev)))
+
+      (box :orientation "vertical" :space-evenly false
+        :visible {spotify-connect.enabled && arraylength(spotify-connect.devices) > 0}
+        (audio-section-label :text "SPOTIFY CONNECT")
+        (box :orientation "vertical" :space-evenly false
+          (for dev in {spotify-connect.devices}
+            (spotify-connect-row :dev dev))))
 
       (audio-section-label :text "INPUT")
       (box :orientation "vertical" :space-evenly false

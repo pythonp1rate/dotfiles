@@ -15,7 +15,7 @@ hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd(scripts .. "/launch_app " .
 hl.bind(mainMod .. " + E",           hl.dsp.exec_cmd(scripts .. "/launch_app " .. apps.alter_file_manager))
 hl.bind(mainMod .. " + SHIFT + O",   hl.dsp.exec_cmd(scripts .. "/launch_app " .. apps.office_suite))
 hl.bind(mainMod .. " + K",           hl.dsp.exec_cmd("kitty"))
-hl.bind(mainMod .. " + B",           hl.dsp.exec_cmd(os.getenv("HOME") .. "/my-cli/bajen"))
+hl.bind(mainMod .. " + B",           hl.dsp.exec_cmd(os.getenv("HOME") .. "/bajen-cli/bin/bajen"))
 
 -- ========================
 -- LAUNCHERS & MENUS

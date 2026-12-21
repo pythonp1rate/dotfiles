@@ -218,6 +218,16 @@ hl.window_rule({
 })
 
 -- ========================
+-- Screenshots: slurp's selection overlay must vanish instantly, or its
+-- closing animation is still on screen when grim captures.
+-- ========================
+hl.layer_rule({
+    name    = "no-anim-screenshot-selection",
+    match   = { namespace = "^(selection|hyprpicker)$" },
+    no_anim = true,
+})
+
+-- ========================
 -- Liquid glass: blur behind the top bar and its popups
 -- ========================
 -- ignore_alpha skips fully transparent parts (gaps around the pills).
