@@ -37,6 +37,17 @@
       (image :class "audio-row-check" :visible {dev.default}
         :icon "emblem-ok-symbolic" :icon-size "menu"))))
 
+;; An output row plus its own volume slider. Goes past 100% (software boost)
+;; for quiet devices like Bluetooth speakers.
+(defwidget audio-sink-row [dev]
+  (box :class "audio-app" :orientation "vertical" :space-evenly false :spacing 2
+    (audio-device-row :dev dev :icon {dev.icon}
+      :cmd "~/.config/eww/scripts/audio.sh set-sink '${dev.name}'")
+    (box :class "audio-app-slider" :orientation "horizontal" :space-evenly false :spacing 10
+      (scale :class "audio-scale small" :hexpand true :min 0 :max 151
+        :value {dev.volume} :onchange "pactl set-sink-volume '${dev.name}' {}%")
+      (label :class "audio-slider-pct" :text "${dev.volume}%"))))
+
 (defwidget audio-slider [icon value cmd mutecmd muted]
   (box :class "audio-slider-row" :orientation "horizontal" :space-evenly false :spacing 10
     (button :class {muted ? "audio-slider-btn muted" : "audio-slider-btn"} :onclick mutecmd
@@ -120,8 +131,7 @@
       (audio-section-label :text "OUTPUT")
       (box :orientation "vertical" :space-evenly false
         (for dev in {audio.sinks}
-          (audio-device-row :dev dev :icon {dev.icon}
-            :cmd "~/.config/eww/scripts/audio.sh set-sink '${dev.name}'")))
+          (audio-sink-row :dev dev)))
 
       (audio-section-label :text "INPUT")
       (box :orientation "vertical" :space-evenly false

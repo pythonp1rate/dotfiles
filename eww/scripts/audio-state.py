@@ -43,6 +43,9 @@ def describe_sink(sink):
     device = short_device(desc)
     form = (props.get("device.form_factor") or "").lower()
 
+    if sink["name"].startswith("bluez_output"):
+        icon = "audio-headphones-symbolic" if form in ("headphone", "headset") else "audio-speakers-symbolic"
+        return desc, "Bluetooth", icon
     if "pro-output" in sink["name"] or "hdmi" in port or "hdmi" in desc.lower():
         vendor = device.split()[0] if device else "GPU"
         if re.match(r"^(AD|GA|TU|GP|GM|GK)\d{3}|nvidia", vendor, re.I):
@@ -69,6 +72,7 @@ def build_state():
         entry = {
             "name": s["name"], "index": s["index"], "label": label, "sub": sub,
             "icon": icon, "default": s["name"] == default_sink,
+            "volume": volume_pct(s), "muted": bool(s.get("mute")),
         }
         by_index[s["index"]] = entry
         card = s.get("properties", {}).get("device.bus_path") or s["name"].split(".pro-output")[0]

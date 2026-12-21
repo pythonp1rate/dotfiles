@@ -28,6 +28,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sh -c 'sleep 2 && awww img -o eDP-1 " .. home .. "/Pictures/wallpapers/forrest.jpg && awww img -o HDMI-A-1 " .. home .. "/Pictures/wallpapers/forrest.jpg'")
 
+    -- Connect the Kitchen speaker over Bluetooth (retries for ~1 min, then gives up).
+    hl.exec_cmd(home .. "/dotfiles/scripts/kitchen-speaker-autoconnect.sh")
+
     -- Reopen last session's apps on their workspaces, then keep saving every 30 s.
     -- The wait before watching stops a half-restored desktop overwriting the save.
     local session = home .. "/.config/hypr/scripts/session.py"
