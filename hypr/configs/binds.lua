@@ -15,6 +15,7 @@ hl.bind(mainMod .. " + W",           hl.dsp.exec_cmd(scripts .. "/launch_app " .
 hl.bind(mainMod .. " + E",           hl.dsp.exec_cmd(scripts .. "/launch_app " .. apps.alter_file_manager))
 hl.bind(mainMod .. " + SHIFT + O",   hl.dsp.exec_cmd(scripts .. "/launch_app " .. apps.office_suite))
 hl.bind(mainMod .. " + K",           hl.dsp.exec_cmd("kitty"))
+hl.bind(mainMod .. " + B",           hl.dsp.exec_cmd(os.getenv("HOME") .. "/my-cli/bajen"))
 
 -- ========================
 -- LAUNCHERS & MENUS
@@ -160,7 +161,7 @@ hl.bind("XF86MonBrightnessDown",    hl.dsp.exec_cmd("brightnessctl -d amdgpu_bl1
 -- SCRATCHPADS (Pyprland)
 -- ========================
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("pypr toggle volume"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pypr toggle bluetooth"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pypr toggle bluetooth"))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("pypr toggle zoom"))
 
 -- ========================
