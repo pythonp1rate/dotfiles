@@ -57,7 +57,8 @@ hl.bind(mainMod .. " + up",          hl.dsp.focus({ direction = "up"    }))
 hl.bind(mainMod .. " + down",        hl.dsp.focus({ direction = "down"  }))
 hl.bind(mainMod .. " + H",           hl.dsp.focus({ direction = "left"  }))
 hl.bind(mainMod .. " + J",           hl.dsp.focus({ direction = "down"  }))
-hl.bind(mainMod .. " + L",           hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + L",   hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 -- ========================
 -- WINDOW MOVEMENT
@@ -69,7 +70,6 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down"  
 hl.bind(mainMod .. " + SHIFT + H",     hl.dsp.window.move({ direction = "left"  }))
 hl.bind(mainMod .. " + SHIFT + J",     hl.dsp.window.move({ direction = "down"  }))
 hl.bind(mainMod .. " + SHIFT + K",     hl.dsp.window.move({ direction = "up"    }))
-hl.bind(mainMod .. " + SHIFT + L",     hl.dsp.window.move({ direction = "right" }))
 hl.bind(mainMod .. " + SHIFT + backslash", hl.dsp.exec_cmd(scripts .. "/window_move_by_rules"))
 
 -- ========================
