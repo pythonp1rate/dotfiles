@@ -4,12 +4,14 @@ plugins = ["scratchpads", "magnify"]
 [scratchpads.volume]
 command = "ghostty --class=com.ghostty-volume -e wiremix"
 position = "1% 8%"
+size = "30% 90%"
 unfocus = "hide"
 lazy = true
 
 [scratchpads.bluetooth]
 command = "ghostty --class=com.ghostty-volume -e bluetui"
 position = "1% 8%"
+size = "30% 90%"
 unfocus = "hide"
 lazy = true
 

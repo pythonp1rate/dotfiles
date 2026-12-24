@@ -36,7 +36,7 @@ hl.config({
             enabled        = false,
             range          = 10,
             scale          = 1,
-            render_power   = 5,
+            render_power   = 4,
             color          = "rgb(" .. c.surface0 .. ")",
             color_inactive = "rgb(" .. c.crust    .. ")",
         },

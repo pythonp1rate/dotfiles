@@ -72,7 +72,7 @@ hl.window_rule({
 })
 -- Side scratchpads (ghostty bluetooth / volume)
 hl.window_rule({
-    match = { class = "^(.*com%.ghostty%-bluetooth.*|.*com%.ghostty%-volume.*)$" },
+    match = { class = "^(.*com\\.ghostty-bluetooth.*|.*com\\.ghostty-volume.*)$" },
     float = true, center = true, size = { "30%", "90%" },
 })
 
@@ -121,7 +121,7 @@ hl.window_rule({
 })
 hl.window_rule({
     name      = "opacity-ghostty",
-    match     = { class = "^(com%.mitchellh%.ghostty)$" },
+    match     = { class = "^(com\\.mitchellh\\.ghostty)$" },
     opacity   = "0.70 override",
     immediate = true,
 })

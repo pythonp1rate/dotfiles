@@ -162,7 +162,7 @@ hl.bind("XF86MonBrightnessDown",    hl.dsp.exec_cmd("brightnessctl -d amdgpu_bl1
 -- ========================
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("pypr toggle volume"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pypr toggle bluetooth"))
-hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("pypr toggle zoom"))
+hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("pypr zoom"))
 
 -- ========================
 -- GROUPS
