@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Glass
+Description=Login screen matching the hyprlock lock screen
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=glass
+QtVersion=6
